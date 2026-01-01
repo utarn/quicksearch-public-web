@@ -30,9 +30,6 @@
             <a class="nav-link" href="about.html">About</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="installation.html">Installation</a>
-          </li>
-          <li class="nav-item">
             <a class="nav-link" href="deployment.html">Deployment</a>
           </li>
           <li class="nav-item">
@@ -61,7 +58,7 @@
           <h1>Centralized Event Logging<br>& Search Platform</h1>
           <p class="lead">Aggregate logs from multiple sources and make them instantly searchable through a beautiful web interface or powerful API.</p>
           <div class="d-flex gap-3 flex-wrap">
-            <a href="installation.html" class="btn btn-primary btn-lg">
+            <a href="deployment.html" class="btn btn-primary btn-lg">
               <i class="bi bi-download me-2"></i>Get Started
             </a>
             <a href="usage.html" class="btn btn-outline-light btn-lg">
@@ -112,7 +109,7 @@
                 <i class="bi bi-search"></i>
               </div>
               <h5 class="card-title">Instant Search</h5>
-              <p class="card-text text-muted">Powered by Meilisearch for lightning-fast full-text search and filtering.</p>
+              <p class="card-text text-muted">Lightning-fast full-text search and filtering with sub-50ms response times.</p>
             </div>
           </div>
         </div>
@@ -137,10 +134,10 @@
       <div class="row align-items-center">
         <div class="col-lg-6">
           <h2 class="mb-4">Quick Start with Docker</h2>
-          <p class="text-muted mb-4">Get up and running in seconds with Docker Compose. Includes Meilisearch and all dependencies.</p>
+          <p class="text-muted mb-4">Get up and running in seconds with our unified Docker image. All dependencies included!</p>
           <div class="d-flex gap-2 mb-3">
             <span class="badge bg-primary">Docker</span>
-            <span class="badge bg-success">Meilisearch</span>
+            <span class="badge bg-success">All-in-One</span>
             <span class="badge bg-info">Nuxt.js</span>
           </div>
         </div>
@@ -150,11 +147,25 @@
               <i class="bi bi-terminal me-2"></i>Terminal
             </div>
             <div class="card-body">
-              <pre class="mb-0"><code><span style="color: #ff5caa;"># Clone the repository</span>
-git clone &lt;your-repo-url&gt;
-cd quick-search/src
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Create docker-compose.yml</span>
+cat &gt; docker-compose.yml &lt;&lt; EOF
+version: '3.8'
+services:
+  quicksearch:
+    image: registry2.zarimpun.com/quicksearch/quick-search:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - NUXT_JWT_SECRET=change-me-to-secure-secret
+    volumes:
+      - quicksearch_data:/app/search_data
+      - quicksearch_db:/app/prisma
+volumes:
+  quicksearch_data:
+  quicksearch_db:
+EOF
 
-<span style="color: #ff5caa;"># Start with Docker Compose</span>
+<span style="color: #ff5caa;"># Start QuickSearch</span>
 docker-compose up -d
 
 <span style="color: #ff5caa;"># Access the web interface</span>
@@ -241,10 +252,10 @@ open http://localhost:3000</code></pre>
       <div class="card border-primary">
         <div class="card-body text-center p-5">
           <h3 class="mb-3">Ready to get started?</h3>
-          <p class="text-muted mb-4">Install QuickSearch and start aggregating your logs in minutes.</p>
+          <p class="text-muted mb-4">Deploy QuickSearch and start aggregating your logs in minutes.</p>
           <div class="d-flex justify-content-center gap-3 flex-wrap">
-            <a href="installation.html" class="btn btn-primary btn-lg">
-              <i class="bi bi-download me-2"></i>Install Now
+            <a href="deployment.html" class="btn btn-primary btn-lg">
+              <i class="bi bi-download me-2"></i>Deploy Now
             </a>
             <a href="usage.html" class="btn btn-outline-light btn-lg">
               <i class="bi bi-code-square me-2"></i>API Reference
@@ -271,7 +282,6 @@ open http://localhost:3000</code></pre>
             <div class="col-6">
               <ul class="list-unstyled">
                 <li class="mb-2"><a href="about.html">About</a></li>
-                <li class="mb-2"><a href="installation.html">Installation</a></li>
                 <li class="mb-2"><a href="deployment.html">Deployment</a></li>
               </ul>
             </div>

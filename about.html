@@ -30,9 +30,6 @@
             <a class="nav-link active" href="about.html">About</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="installation.html">Installation</a>
-          </li>
-          <li class="nav-item">
             <a class="nav-link" href="deployment.html">Deployment</a>
           </li>
           <li class="nav-item">
@@ -89,40 +86,34 @@
           <p>Whether you're aggregating syslog messages from Linux servers, capturing application events from web services, or monitoring system metrics, QuickSearch provides a unified platform for storing, searching, and visualizing your log data.</p>
           <div class="alert alert-info">
             <i class="bi bi-info-circle me-2"></i>
-            <strong>Key Insight:</strong> All log entries are stored with <strong>flattened fields</strong> in Meilisearch, ensuring optimal searchability across all data attributes.
+            <strong>Key Insight:</strong> All log entries are stored with <strong>flattened fields</strong>, ensuring optimal searchability across all data attributes.
           </div>
         </section>
 
         <!-- Architecture -->
         <section id="architecture" class="mb-5">
           <h2 class="section-title">Architecture</h2>
-          <p>QuickSearch is built with a modern, scalable architecture:</p>
+          <p>QuickSearch is built with a modern, scalable architecture and distributed as a unified Docker image:</p>
           <div class="card mb-4">
             <div class="card-body">
               <div class="row text-center">
-                <div class="col-md-3 mb-3 mb-md-0">
+                <div class="col-md-4 mb-3 mb-md-0">
                   <div class="feature-icon mx-auto" style="width: 50px; height: 50px; font-size: 1.2rem;">
                     <i class="bi bi-globe"></i>
                   </div>
                   <p class="mb-0"><strong>Web UI</strong><br><small class="text-muted">Nuxt.js</small></p>
                 </div>
-                <div class="col-md-3 mb-3 mb-md-0">
+                <div class="col-md-4 mb-3 mb-md-0">
                   <div class="feature-icon mx-auto" style="width: 50px; height: 50px; font-size: 1.2rem;">
                     <i class="bi bi-server"></i>
                   </div>
                   <p class="mb-0"><strong>API Server</strong><br><small class="text-muted">Nuxt Server</small></p>
                 </div>
-                <div class="col-md-3 mb-3 mb-md-0">
-                  <div class="feature-icon mx-auto" style="width: 50px; height: 50px; font-size: 1.2rem;">
-                    <i class="bi bi-hdd-network"></i>
-                  </div>
-                  <p class="mb-0"><strong>Search Engine</strong><br><small class="text-muted">Meilisearch</small></p>
-                </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                   <div class="feature-icon mx-auto" style="width: 50px; height: 50px; font-size: 1.2rem;">
                     <i class="bi bi-database"></i>
                   </div>
-                  <p class="mb-0"><strong>User DB</strong><br><small class="text-muted">SQLite</small></p>
+                  <p class="mb-0"><strong>Storage</strong><br><small class="text-muted">SQLite + Search Engine</small></p>
                 </div>
               </div>
             </div>
@@ -133,9 +124,9 @@
               <ol class="mb-0">
                 <li class="mb-2">Logs are received via <strong>Syslog API</strong> or <strong>REST API</strong></li>
                 <li class="mb-2">Events are buffered in memory for batched processing</li>
-                <li class="mb-2">Worker threads periodically flush to Meilisearch</li>
+                <li class="mb-2">Worker threads periodically flush to the search engine</li>
                 <li class="mb-2">Data is indexed and flattened for optimal search</li>
-                <li class="mb-2">Web UI and API query Meilisearch for results</li>
+                <li class="mb-2">Web UI and API query the search engine for results</li>
               </ol>
             </div>
           </div>
@@ -165,7 +156,7 @@
               <div class="card h-100">
                 <div class="card-body">
                   <h5 class="card-title"><i class="bi bi-search me-2"></i>Instant Search</h5>
-                  <p class="text-muted mb-0">Powered by Meilisearch for lightning-fast full-text search with filtering, sorting, and pagination. Typical response time under 50ms.</p>
+                  <p class="text-muted mb-0">Lightning-fast full-text search with filtering, sorting, and pagination. Typical response time under 50ms.</p>
                 </div>
               </div>
             </div>
@@ -261,7 +252,7 @@
                 </tr>
                 <tr>
                   <td><strong>Search Engine</strong></td>
-                  <td>Meilisearch</td>
+                  <td>Built-in</td>
                   <td>High-performance full-text search</td>
                 </tr>
                 <tr>
@@ -276,8 +267,8 @@
                 </tr>
                 <tr>
                   <td><strong>Container</strong></td>
-                  <td>Docker</td>
-                  <td>Easy deployment and isolation</td>
+                  <td>Docker (Unified)</td>
+                  <td>All-in-one deployment</td>
                 </tr>
               </tbody>
             </table>
@@ -303,7 +294,6 @@
             <div class="col-6">
               <ul class="list-unstyled">
                 <li class="mb-2"><a href="index.html">Home</a></li>
-                <li class="mb-2"><a href="installation.html">Installation</a></li>
                 <li class="mb-2"><a href="deployment.html">Deployment</a></li>
               </ul>
             </div>
