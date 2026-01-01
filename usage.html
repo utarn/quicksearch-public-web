@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QuickSearch API documentation and usage guide. Learn how to ingest events and search logs.">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Usage - QuickSearch</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/theme.css" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <i class="bi bi-lightning-charge-fill"></i> Quick<span>Search</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="installation.html">Installation</a></li>
+          <li class="nav-item"><a class="nav-link" href="deployment.html">Deployment</a></li>
+          <li class="nav-item"><a class="nav-link active" href="usage.html">Usage</a></li>
+          <li class="nav-item"><a class="nav-link" href="sdks.html">SDKs</a></li>
+          <li class="nav-item">
+            <div class="nav-link theme-toggle" title="Toggle theme">
+              <div class="theme-toggle-slider">
+                <i class="bi bi-sun-fill"></i>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+          <li class="breadcrumb-item active">Usage</li>
+        </ol>
+      </nav>
+      <h1>API Usage Guide</h1>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container pb-5">
+    <div class="row">
+      <div class="col-lg-3">
+        <div class="toc">
+          <h6 class="mb-3">On This Page</h6>
+          <nav class="nav flex-column">
+            <a class="nav-link active" href="#authentication">Authentication</a>
+            <a class="nav-link" href="#ingest-api">Event Ingestion</a>
+            <a class="nav-link" href="#syslog-api">Syslog API</a>
+            <a class="nav-link" href="#search-api">Search API</a>
+            <a class="nav-link" href="#data-structure">Data Structure</a>
+            <a class="nav-link" href="#web-interface">Web Interface</a>
+          </nav>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        <!-- Authentication -->
+        <section id="authentication" class="mb-5">
+          <h2 class="section-title">Authentication</h2>
+          <p>QuickSearch uses JWT tokens and API keys for authentication.</p>
+
+          <h5 class="mb-3">Generate API Key</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Login to get JWT token</span>
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "admin@example.com", "password": "admin123"}'
+
+<span style="color: #ff5caa;"># Response contains JWT token</span>
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": { "id": 1, "email": "admin@example.com" }
+}
+
+<span style="color: #ff5caa;"># Create API key via web interface or API</span>
+curl -X POST http://localhost:3000/api/api-keys \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Production API"}'</code></pre>
+            </div>
+          </div>
+
+          <div class="alert alert-info mt-3">
+            <i class="bi bi-info-circle me-2"></i>
+            Use API keys for programmatic access. Include them in the <code>Authorization</code> header as <code>Bearer YOUR_API_KEY</code>.
+          </div>
+        </section>
+
+        <!-- Event Ingestion -->
+        <section id="ingest-api" class="mb-5">
+          <h2 class="section-title">Event Ingestion API</h2>
+          <p>Ingest structured application events via the REST API.</p>
+
+          <div class="card mb-3">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-2">
+                <span class="endpoint-method method-post">POST</span>
+                <code>/api/events</code>
+              </div>
+              <p class="text-muted mb-0">Submit application events to QuickSearch</p>
+            </div>
+          </div>
+
+          <h5 class="mb-3">Basic Event</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>curl -X POST http://localhost:3000/api/events \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "type": "user_login",
+    "application": "web_app",
+    "message": "User logged in successfully",
+    "data": {
+      "user_id": "12345",
+      "username": "johndoe",
+      "ip_address": "192.168.1.100"
+    }
+  }'</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Event with Severity</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>curl -X POST http://localhost:3000/api/events \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "type": "payment_processed",
+    "application": "billing",
+    "severity": "information",
+    "message": "Payment processed successfully",
+    "data": {
+      "order_id": "ORD-12345",
+      "amount": 99.99,
+      "currency": "USD",
+      "payment_method": "stripe"
+    }
+  }'</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Error Event</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>curl -X POST http://localhost:3000/api/events \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "type": "database_error",
+    "application": "api",
+    "severity": "error",
+    "message": "Failed to connect to database",
+    "hostname": "api-server-01",
+    "data": {
+      "error_code": "CONN_TIMEOUT",
+      "database": "postgres_main",
+      "retry_attempt": 3
+    }
+  }'</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Request Schema</h5>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Type</th>
+                  <th>Required</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>type</code></td>
+                  <td>string</td>
+                  <td>Yes</td>
+                  <td>Event type identifier</td>
+                </tr>
+                <tr>
+                  <td><code>application</code></td>
+                  <td>string</td>
+                  <td>Yes</td>
+                  <td>Application name</td>
+                </tr>
+                <tr>
+                  <td><code>message</code></td>
+                  <td>string</td>
+                  <td>No</td>
+                  <td>Human-readable message</td>
+                </tr>
+                <tr>
+                  <td><code>severity</code></td>
+                  <td>string</td>
+                  <td>No</td>
+                  <td>Log level (debug, info, warning, error)</td>
+                </tr>
+                <tr>
+                  <td><code>hostname</code></td>
+                  <td>string</td>
+                  <td>No</td>
+                  <td>Source hostname</td>
+                </tr>
+                <tr>
+                  <td><code>data</code></td>
+                  <td>object</td>
+                  <td>No</td>
+                  <td>Additional event data</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Syslog API -->
+        <section id="syslog-api" class="mb-5">
+          <h2 class="section-title">Syslog API</h2>
+          <p>Accept syslog messages from Linux servers and network devices.</p>
+
+          <div class="card mb-3">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-2">
+                <span class="endpoint-method method-post">POST</span>
+                <code>/api/syslog</code>
+              </div>
+              <p class="text-muted mb-0">Submit syslog messages in JSON or RFC3164 format</p>
+            </div>
+          </div>
+
+          <h5 class="mb-3">Structured Syslog</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>curl -X POST http://localhost:3000/api/syslog \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "type": "auth_failure",
+    "severity": "error",
+    "hostname": "web-server-01",
+    "message": "Authentication failed for user admin",
+    "data": {
+      "user": "admin",
+      "source_ip": "10.0.0.50",
+      "service": "ssh"
+    }
+  }'</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Raw Syslog String (RFC3164)</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>curl -X POST http://localhost:3000/api/syslog \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '"&lt;34&gt;Oct 11 22:14:15 mymachine su: '\''su root'\'' failed for user'"'</code></pre>
+            </div>
+          </div>
+
+          <div class="alert alert-warning mt-3">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Raw syslog strings must be sent as a JSON string (double quotes around the syslog message).
+          </div>
+        </section>
+
+        <!-- Search API -->
+        <section id="search-api" class="mb-5">
+          <h2 class="section-title">Search API</h2>
+          <p>Retrieve and search events with powerful filtering options.</p>
+
+          <div class="card mb-3">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-2">
+                <span class="endpoint-method method-get">GET</span>
+                <code>/api/events</code>
+              </div>
+              <p class="text-muted mb-0">Search and retrieve events</p>
+            </div>
+          </div>
+
+          <h5 class="mb-3">Get Recent Events</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Get recent 100 events</span>
+curl "http://localhost:3000/api/events?limit=100"
+
+<span style="color: #ff5caa;"># Get recent 50 events with offset</span>
+curl "http://localhost:3000/api/events?limit=50&offset=0"</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Search with Query</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Search for specific text</span>
+curl "http://localhost:3000/api/events?q=login"
+
+<span style="color: #ff5caa;"># Search with filters</span>
+curl "http://localhost:3000/api/events?q=error&source=api&limit=20"</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Filter by Source</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># API events only</span>
+curl "http://localhost:3000/api/events?source=api"
+
+<span style="color: #ff5caa;"># Syslog events only</span>
+curl "http://localhost:3000/api/events?source=syslog"</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Filter by Application</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Events from specific application</span>
+curl "http://localhost:3000/api/events?application=web_app"</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Filter by Event Type</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Specific event type</span>
+curl "http://localhost:3000/api/events?type=user_login"</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Time Range Filters</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Events after timestamp (ISO format)</span>
+curl "http://localhost:3000/api/events?timestamp_gte=2024-01-01T00:00:00Z"
+
+<span style="color: #ff5caa;"># Events before timestamp</span>
+curl "http://localhost:3000/api/events?timestamp_lte=2024-12-31T23:59:59Z"
+
+<span style="color: #ff5caa;"># Events within time range</span>
+curl "http://localhost:3000/api/events?timestamp_gte=2024-01-01T00:00:00Z&amp;timestamp_lte=2024-12-31T23:59:59Z"</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Query Parameters</h5>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Parameter</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>q</code></td>
+                  <td>string</td>
+                  <td>Search query text</td>
+                </tr>
+                <tr>
+                  <td><code>limit</code></td>
+                  <td>integer</td>
+                  <td>Max results (default: 20)</td>
+                </tr>
+                <tr>
+                  <td><code>offset</code></td>
+                  <td>integer</td>
+                  <td>Pagination offset</td>
+                </tr>
+                <tr>
+                  <td><code>source</code></td>
+                  <td>string</td>
+                  <td>Filter by source (api/syslog)</td>
+                </tr>
+                <tr>
+                  <td><code>application</code></td>
+                  <td>string</td>
+                  <td>Filter by application name</td>
+                </tr>
+                <tr>
+                  <td><code>type</code></td>
+                  <td>string</td>
+                  <td>Filter by event type</td>
+                </tr>
+                <tr>
+                  <td><code>timestamp_gte</code></td>
+                  <td>ISO datetime</td>
+                  <td>Events after timestamp</td>
+                </tr>
+                <tr>
+                  <td><code>timestamp_lte</code></td>
+                  <td>ISO datetime</td>
+                  <td>Events before timestamp</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Data Structure -->
+        <section id="data-structure" class="mb-5">
+          <h2 class="section-title">Event Data Structure</h2>
+          <p>All log entries are stored with <strong>flattened fields</strong> for optimal searchability.</p>
+
+          <div class="card">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>Stored Event Schema</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>{
+  <span style="color: #9fa8da;">// Core fields</span>
+  "document_type": "log_entry",
+  "timestamp": "2024-12-30T10:30:00.000Z",
+  "timestamp_iso": "2024-12-30T10:30:00.000Z",
+  "timestamp_unix": 1735547400,
+  "type": "user_login",
+  "source": "api",
+  "application": "web_app",
+  "message": "User logged in successfully",
+  "hostname": "web-server-01",
+  "severity": "information",
+
+  <span style="color: #9fa8da;">// Flattened data fields (all fields from data object)</span>
+  "user_id": "12345",
+  "username": "johndoe",
+  "ip_address": "192.168.1.100",
+  "browser": "Chrome"
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="alert alert-info mt-3">
+            <i class="bi bi-lightbulb me-2"></i>
+            <strong>Key Feature:</strong> All nested fields in the <code>data</code> object are flattened to top-level. This means <code>data.user_id</code> becomes <code>user_id</code>, making all data directly searchable.
+          </div>
+        </section>
+
+        <!-- Web Interface -->
+        <section id="web-interface" class="mb-5">
+          <h2 class="section-title">Web Interface</h2>
+          <p>The web interface provides a visual way to explore and search logs.</p>
+
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="card">
+                <div class="card-body">
+                  <div class="feature-icon">
+                    <i class="bi bi-list-ul"></i>
+                  </div>
+                  <h5 class="card-title">Event Feed</h5>
+                  <p class="text-muted small">View real-time stream of incoming events with auto-refresh.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card">
+                <div class="card-body">
+                  <div class="feature-icon">
+                    <i class="bi bi-search"></i>
+                  </div>
+                  <h5 class="card-title">Search & Filter</h5>
+                  <p class="text-muted small">Full-text search with filters for source, application, and type.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card">
+                <div class="card-body">
+                  <div class="feature-icon">
+                    <i class="bi bi-eye"></i>
+                  </div>
+                  <h5 class="card-title">Event Details</h5>
+                  <p class="text-muted small">Click any event to view complete details with all fields.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Access Points</h5>
+          <div class="card">
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <strong>Web Interface:</strong><br>
+                  <a href="http://localhost:3000" class="alert-link">http://localhost:3000</a>
+                </div>
+                <div class="col-md-6">
+                  <strong>API Base:</strong><br>
+                  <a href="http://localhost:3000/api" class="alert-link">http://localhost:3000/api</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Next Steps -->
+        <div class="card border-primary">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-arrow-right-circle me-2"></i>Next Steps</h5>
+            <ul class="mb-0">
+              <li><a href="sdks.html">Explore client SDKs for your programming language</a></li>
+              <li><a href="deployment.html">Deploy to production</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6 mb-4 mb-md-0">
+          <h5 class="mb-3"><i class="bi bi-lightning-charge-fill"></i> QuickSearch</h5>
+          <p class="text-muted mb-0">Centralized event logging and search platform for modern applications.</p>
+        </div>
+        <div class="col-md-6">
+          <h6 class="mb-3">Quick Links</h6>
+          <div class="row">
+            <div class="col-6">
+              <ul class="list-unstyled">
+                <li class="mb-2"><a href="index.html">Home</a></li>
+                <li class="mb-2"><a href="about.html">About</a></li>
+                <li class="mb-2"><a href="installation.html">Installation</a></li>
+              </ul>
+            </div>
+            <div class="col-6">
+              <ul class="list-unstyled">
+                <li class="mb-2"><a href="deployment.html">Deployment</a></li>
+                <li class="mb-2"><a href="sdks.html">SDKs</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <hr class="my-4" style="border-color: var(--qs-border);">
+      <div class="text-center text-muted">
+        <small>&copy; 2024 QuickSearch. All rights reserved.</small>
+      </div>
+    </div>
+  </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/theme.js"></script>
+</body>
+</html>

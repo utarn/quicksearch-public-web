@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QuickSearch deployment guide for production environments. Docker, Kubernetes, and cloud deployment options.">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Deployment - QuickSearch</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/theme.css" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <i class="bi bi-lightning-charge-fill"></i> Quick<span>Search</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="installation.html">Installation</a></li>
+          <li class="nav-item"><a class="nav-link active" href="deployment.html">Deployment</a></li>
+          <li class="nav-item"><a class="nav-link" href="usage.html">Usage</a></li>
+          <li class="nav-item"><a class="nav-link" href="sdks.html">SDKs</a></li>
+          <li class="nav-item">
+            <div class="nav-link theme-toggle" title="Toggle theme">
+              <div class="theme-toggle-slider">
+                <i class="bi bi-sun-fill"></i>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+          <li class="breadcrumb-item active">Deployment</li>
+        </ol>
+      </nav>
+      <h1>Deployment Guide</h1>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container pb-5">
+    <div class="row">
+      <div class="col-lg-3">
+        <div class="toc">
+          <h6 class="mb-3">On This Page</h6>
+          <nav class="nav flex-column">
+            <a class="nav-link active" href="#docker-deployment">Docker Deployment</a>
+            <a class="nav-link" href="#production-config">Production Configuration</a>
+            <a class="nav-link" href="#meilisearch-keys">Meilisearch API Keys</a>
+            <a class="nav-link" href="#reverse-proxy">Reverse Proxy Setup</a>
+            <a class="nav-link" href="#ci-cd">CI/CD Pipeline</a>
+            <a class="nav-link" href="#monitoring">Monitoring</a>
+          </nav>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        <!-- Docker Deployment -->
+        <section id="docker-deployment" class="mb-5">
+          <h2 class="section-title">Docker Deployment (Recommended)</h2>
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Production deployments should use Docker for consistency and ease of management.
+          </div>
+
+          <h5 class="mb-3">Build Production Image</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Build the image</span>
+docker build -t quick-search:latest .
+
+<span style="color: #ff5caa;"># Tag for registry</span>
+docker tag quick-search:latest registry.example.com/quick-search:latest
+
+<span style="color: #ff5caa;"># Push to registry</span>
+docker push registry.example.com/quick-search:latest</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Run with Docker Compose</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>docker-compose.yml</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>version: '3.8'
+
+services:
+  quicksearch:
+    image: quick-search:latest
+    container_name: quicksearch-app
+    ports:
+      - "3000:3000"
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+      - MEILISEARCH_HOST=http://meilisearch:7700
+      - MEILISEARCH_API_KEY=${MEILISEARCH_API_KEY}
+      - NUXT_PUBLIC_APP_URL=https://logs.example.com
+    depends_on:
+      - meilisearch
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/buffer-status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.13
+    container_name: quicksearch-meilisearch
+    ports:
+      - "7700:7700"
+    environment:
+      - MEILI_MASTER_KEY=${MEILISEARCH_MASTER_KEY}
+    volumes:
+      - meilisearch_data:/meili_data
+    restart: unless-stopped
+
+volumes:
+  meilisearch_data:</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Start Services</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Start all services</span>
+docker-compose up -d
+
+<span style="color: #ff5caa;"># View logs</span>
+docker-compose logs -f
+
+<span style="color: #ff5caa;"># Check status</span>
+docker-compose ps</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Production Configuration -->
+        <section id="production-config" class="mb-5">
+          <h2 class="section-title">Production Configuration</h2>
+
+          <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Security Warning:</strong> Always use strong, unique secrets in production. Never use default values.
+          </div>
+
+          <h5 class="mb-3">Essential Environment Variables</h5>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Production Value</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>JWT_SECRET</code></td>
+                  <td><strong>Random 64+ char</strong></td>
+                  <td>Use <code>openssl rand -base64 64</code></td>
+                </tr>
+                <tr>
+                  <td><code>DEFAULT_ADMIN_PASSWORD</code></td>
+                  <td><strong>Strong password</strong></td>
+                  <td>Min 16 characters, mixed case</td>
+                </tr>
+                <tr>
+                  <td><code>MEILISEARCH_MASTER_KEY</code></td>
+                  <td><strong>Random 64+ char</strong></td>
+                  <td>Master key for creating API keys</td>
+                </tr>
+                <tr>
+                  <td><code>MEILISEARCH_API_KEY</code></td>
+                  <td><strong>Generated API key</strong></td>
+                  <td>API key for application use</td>
+                </tr>
+                <tr>
+                  <td><code>NUXT_PUBLIC_APP_URL</code></td>
+                  <td>https://your-domain.com</td>
+                  <td>Public-facing URL</td>
+                </tr>
+                <tr>
+                  <td><code>PORT</code></td>
+                  <td>3000</td>
+                  <td>Internal container port</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h5 class="mb-3 mt-4">Performance Tuning</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-gear me-2"></i>.env (Production)</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Enable multi-threading for high throughput</span>
+MEILISEARCH_ENABLE_MULTI_THREADING=true
+MEILISEARCH_MAX_WORKERS=0
+
+<span style="color: #ff5caa;"># Batch settings (adjust based on load)</span>
+MEILISEARCH_BATCH_SIZE=1000
+MEILISEARCH_SYSLOG_DELAY=60000
+MEILISEARCH_API_DELAY=15000</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Meilisearch API Keys -->
+        <section id="meilisearch-keys" class="mb-5">
+          <h2 class="section-title">Meilisearch API Keys</h2>
+          <p>In production, you need to create Meilisearch API keys to secure access to the search engine.</p>
+
+          <div class="alert alert-warning mb-4">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Security:</strong> Never expose the master key in your application code or client-side applications.
+          </div>
+
+          <h5 class="mb-3">Step 1: Generate Master Key</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Generate a secure master key</span>
+openssl rand -base64 64
+
+<span style="color: #ff5caa;"># Add to .env file</span>
+MEILISEARCH_MASTER_KEY=your-generated-master-key</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Step 2: Create API Key</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Start Meilisearch first, then create an API key</span>
+curl -X POST 'http://localhost:7700/keys' \
+  -H "Authorization: Bearer ${MEILISEARCH_MASTER_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data-binary '{
+    "description": "Production API key for QuickSearch",
+    "actions": ["indexes.create", "documents.add", "search"],
+    "indexes": ["*"],
+    "expiresAt": null
+  }'
+
+<span style="color: #ff5caa;"># Add the returned "key" to your .env file</span>
+MEILISEARCH_API_KEY=your-generated-api-key</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Key Types Summary</h5>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Key Type</th>
+                  <th>Environment Variable</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Master Key</strong></td>
+                  <td><code>MEILISEARCH_MASTER_KEY</code></td>
+                  <td>Administrative operations (create API keys, configure settings)</td>
+                </tr>
+                <tr>
+                  <td><strong>API Key</strong></td>
+                  <td><code>MEILISEARCH_API_KEY</code></td>
+                  <td>Application operations (create indexes, add documents, search)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h5 class="mb-3 mt-4">Key Management Commands</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># List all keys</span>
+curl 'http://localhost:7700/keys' \
+  -H "Authorization: Bearer ${MEILISEARCH_MASTER_KEY}"
+
+<span style="color: #ff5caa;"># Get key info by UID</span>
+curl 'http://localhost:7700/keys/KEY_UID' \
+  -H "Authorization: Bearer ${MEILISEARCH_MASTER_KEY}"
+
+<span style="color: #ff5caa;"># Update a key</span>
+curl -X PATCH 'http://localhost:7700/keys/KEY_UID' \
+  -H "Authorization: Bearer ${MEILISEARCH_MASTER_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data-binary '{"description": "Updated description"}'
+
+<span style="color: #ff5caa;"># Delete a key</span>
+curl -X DELETE 'http://localhost:7700/keys/KEY_UID' \
+  -H "Authorization: Bearer ${MEILISEARCH_MASTER_KEY}"</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">API Key Permissions</h5>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Permission</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>indexes.create</code></td>
+                  <td>Create new indexes</td>
+                </tr>
+                <tr>
+                  <td><code>documents.add</code></td>
+                  <td>Add or update documents</td>
+                </tr>
+                <tr>
+                  <td><code>search</code></td>
+                  <td>Execute search queries</td>
+                </tr>
+                <tr>
+                  <td><code>*</code></td>
+                  <td>All permissions (use with caution)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="alert alert-info mt-3">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Best Practice:</strong> Create separate API keys for different environments (development, staging, production) and rotate them regularly.
+          </div>
+        </section>
+
+        <!-- Reverse Proxy -->
+        <section id="reverse-proxy" class="mb-5">
+          <h2 class="section-title">Reverse Proxy Setup</h2>
+          <p>Use nginx as a reverse proxy for SSL termination and better performance.</p>
+
+          <h5 class="mb-3">Nginx Configuration</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>/etc/nginx/sites-available/quicksearch</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>server {
+    listen 80;
+    server_name logs.example.com;
+    return 301 https://$server_name$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name logs.example.com;
+
+    ssl_certificate /etc/letsencrypt/live/logs.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/logs.example.com/privkey.pem;
+
+    <span style="color: #ff5caa;"># Security headers</span>
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+
+    <span style="color: #ff5caa;"># Proxy settings</span>
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    <span style="color: #ff5caa;"># WebSocket support</span>
+    location /_nuxt/ {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Enable Configuration</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Create symlink</span>
+sudo ln -s /etc/nginx/sites-available/quicksearch /etc/nginx/sites-enabled/
+
+<span style="color: #ff5caa;"># Test configuration</span>
+sudo nginx -t
+
+<span style="color: #ff5caa;"># Restart nginx</span>
+sudo systemctl restart nginx</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">SSL Certificate with Let's Encrypt</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Install certbot</span>
+sudo apt install certbot python3-certbot-nginx
+
+<span style="color: #ff5caa;"># Obtain certificate</span>
+sudo certbot --nginx -d logs.example.com
+
+<span style="color: #ff5caa;"># Auto-renewal is configured automatically</span>
+sudo certbot renew --dry-run</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- CI/CD -->
+        <section id="ci-cd" class="mb-5">
+          <h2 class="section-title">CI/CD Pipeline</h2>
+          <p>Automated builds and deployments with GitLab CI.</p>
+
+          <h5 class="mb-3">GitLab CI Configuration</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>.gitlab-ci.yml</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>stages:
+  - build
+  - deploy
+
+variables:
+  DOCKER_IMAGE: registry.example.com/quick-search:$CI_COMMIT_SHORT_SHA
+
+build:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD registry.example.com
+    - docker build -t $DOCKER_IMAGE -t registry.example.com/quick-search:latest .
+    - docker push $DOCKER_IMAGE
+    - docker push registry.example.com/quick-search:latest
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - apk add --no-cache openssh-client
+    - |
+      ssh -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_HOST << 'ENDSSH'
+        docker-compose -f /opt/quicksearch/docker-compose.yml pull
+        docker-compose -f /opt/quicksearch/docker-compose.yml up -d
+      ENDSSH
+  only:
+    - main
+  when: manual</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Monitoring -->
+        <section id="monitoring" class="mb-5">
+          <h2 class="section-title">Monitoring & Health Checks</h2>
+
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-body">
+                  <h5 class="card-title">Health Endpoint</h5>
+                  <code class="d-block mb-2">GET /api/buffer-status</code>
+                  <p class="text-muted small mb-0">Returns buffer status and worker information</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-body">
+                  <h5 class="card-title">Search Test</h5>
+                  <code class="d-block mb-2">GET /api/events?limit=1</code>
+                  <p class="text-muted small mb-0">Verify search functionality</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Prometheus Metrics (Optional)</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-graph-up me-2"></i>docker-compose.yml</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Add to quicksearch service</span>
+labels:
+  - "prometheus.io/scrape=true"
+  - "prometheus.io/port=3000"
+  - "prometheus.io/path=/metrics"</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Log Aggregation</h5>
+          <div class="card">
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># View application logs</span>
+docker-compose logs -f quicksearch
+
+<span style="color: #ff5caa;"># View last 100 lines</span>
+docker-compose logs --tail=100 quicksearch
+
+<span style="color: #ff5caa;"># Export logs</span>
+docker-compose logs > quicksearch.log</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Next Steps -->
+        <div class="card border-primary">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-arrow-right-circle me-2"></i>Next Steps</h5>
+            <ul class="mb-0">
+              <li><a href="usage.html">Learn how to use the API</a></li>
+              <li><a href="sdks.html">Integrate SDKs into your applications</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6 mb-4 mb-md-0">
+          <h5 class="mb-3"><i class="bi bi-lightning-charge-fill"></i> QuickSearch</h5>
+          <p class="text-muted mb-0">Centralized event logging and search platform for modern applications.</p>
+        </div>
+        <div class="col-md-6">
+          <h6 class="mb-3">Quick Links</h6>
+          <div class="row">
+            <div class="col-6">
+              <ul class="list-unstyled">
+                <li class="mb-2"><a href="index.html">Home</a></li>
+                <li class="mb-2"><a href="about.html">About</a></li>
+                <li class="mb-2"><a href="installation.html">Installation</a></li>
+              </ul>
+            </div>
+            <div class="col-6">
+              <ul class="list-unstyled">
+                <li class="mb-2"><a href="usage.html">Usage</a></li>
+                <li class="mb-2"><a href="sdks.html">SDKs</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <hr class="my-4" style="border-color: var(--qs-border);">
+      <div class="text-center text-muted">
+        <small>&copy; 2024 QuickSearch. All rights reserved.</small>
+      </div>
+    </div>
+  </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/theme.js"></script>
+</body>
+</html>

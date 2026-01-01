@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Installation guide for QuickSearch. Get up and running with Docker or manual installation.">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Installation - QuickSearch</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/theme.css" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <i class="bi bi-lightning-charge-fill"></i> Quick<span>Search</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="about.html">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="installation.html">Installation</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="deployment.html">Deployment</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="usage.html">Usage</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="sdks.html">SDKs</a>
+          </li>
+          <li class="nav-item">
+            <div class="nav-link theme-toggle" title="Toggle theme">
+              <div class="theme-toggle-slider">
+                <i class="bi bi-sun-fill"></i>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+          <li class="breadcrumb-item active">Installation</li>
+        </ol>
+      </nav>
+      <h1>Installation Guide</h1>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container pb-5">
+    <div class="row">
+      <div class="col-lg-3">
+        <div class="toc">
+          <h6 class="mb-3">On This Page</h6>
+          <nav class="nav flex-column">
+            <a class="nav-link active" href="#prerequisites">Prerequisites</a>
+            <a class="nav-link" href="#docker-install">Docker Installation</a>
+            <a class="nav-link" href="#configuration">Configuration</a>
+            <a class="nav-link" href="#verify">Verify Installation</a>
+            <a class="nav-link" href="#meilisearch-keys">Meilisearch API Keys</a>
+          </nav>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        <!-- Prerequisites -->
+        <section id="prerequisites" class="mb-5">
+          <h2 class="section-title">Prerequisites</h2>
+          <p>Before installing QuickSearch, ensure you have the following:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Requirement</th>
+                  <th>Version</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Node.js</strong></td>
+                  <td>18+ or 20</td>
+                  <td>Runtime for QuickSearch</td>
+                </tr>
+                <tr>
+                  <td><strong>Meilisearch</strong></td>
+                  <td>v1.13</td>
+                  <td>Search engine backend</td>
+                </tr>
+                <tr>
+                  <td><strong>npm</strong></td>
+                  <td>9+</td>
+                  <td>Package manager</td>
+                </tr>
+                <tr>
+                  <td><strong>SQLite</strong></td>
+                  <td>Built-in</td>
+                  <td>User database (included)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="alert alert-info">
+            <i class="bi bi-lightbulb me-2"></i>
+            <strong>Recommendation:</strong> Use Docker for the easiest installation. It includes Meilisearch and all dependencies.
+          </div>
+        </section>
+
+        <!-- Docker Installation -->
+        <section id="docker-install" class="mb-5">
+          <h2 class="section-title">Docker Installation (Recommended)</h2>
+          <p>This is the fastest way to get QuickSearch running with all dependencies.</p>
+
+          <h5 class="mb-3">Step 1: Pull the Production Image</h5>
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-terminal me-2"></i>Terminal
+            </div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Pull the latest production image</span>
+docker pull registry2.zarimpun.com/quicksearch/quick-search:latest</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Step 2: Create docker-compose.yml</h5>
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-terminal me-2"></i>Terminal
+            </div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Create docker-compose.yml file</span>
+cat &gt; docker-compose.yml &lt;&lt; EOF
+version: '3.8'
+
+services:
+  quicksearch:
+    image: registry2.zarimpun.com/quicksearch/quick-search:latest
+    container_name: quicksearch-app
+    ports:
+      - "3000:3000"
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+      - MEILISEARCH_HOST=http://meilisearch:7700
+      - MEILISEARCH_API_KEY=${MEILISEARCH_API_KEY}
+      - NUXT_PUBLIC_APP_URL=http://localhost:3000
+    depends_on:
+      - meilisearch
+    restart: unless-stopped
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.13
+    container_name: quicksearch-meilisearch
+    ports:
+      - "7700:7700"
+    environment:
+      - MEILI_MASTER_KEY=${MEILISEARCH_MASTER_KEY}
+    volumes:
+      - meilisearch_data:/meili_data
+    restart: unless-stopped
+
+volumes:
+  meilisearch_data:
+EOF</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Step 3: Create Meilisearch API Key</h5>
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-terminal me-2"></i>Terminal
+            </div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># After starting Meilisearch, create an API key</span>
+curl -X POST 'http://127.0.0.1:7700/keys' \
+  -H 'Authorization: Bearer ${MEILISEARCH_MASTER_KEY}' \
+  -H 'Content-Type: application/json' \
+  --data-binary '{
+    "description": "Key for creating indexes, inserting documents, and searching",
+    "actions": ["indexes.create", "documents.add", "search"],
+    "indexes": ["*"],
+    "expiresAt": null
+  }'
+
+<span style="color: #ff5caa;"># Copy the returned "key" value and use it as MEILISEARCH_API_KEY</span></code></pre>
+            </div>
+          </div>
+          <div class="alert alert-info mt-3">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Note:</strong> The API key created has permissions for creating indexes, adding documents, and searching. Store this key securely in your .env file.
+          </div>
+
+          <h5 class="mb-3 mt-4">Step 4: Create Environment File</h5>
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-terminal me-2"></i>Terminal
+            </div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Create .env file</span>
+cat &gt; .env &lt;&lt; EOF
+<span style="color: #ff5caa;"># Authentication</span>
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+
+<span style="color: #ff5caa;"># Meilisearch</span>
+MEILISEARCH_MASTER_KEY=your-meilisearch-master-key
+MEILISEARCH_API_KEY=your-meilisearch-api-key
+EOF</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Step 5: Start with Docker Compose</h5>
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-terminal me-2"></i>Terminal
+            </div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Start all services</span>
+docker-compose up -d
+
+<span style="color: #ff5caa;"># Check service status</span>
+docker-compose ps
+
+<span style="color: #ff5caa;"># View logs</span>
+docker-compose logs -f</code></pre>
+            </div>
+          </div>
+
+          <div class="alert alert-success mt-3">
+            <i class="bi bi-check-circle me-2"></i>
+            <strong>Success!</strong> QuickSearch is now running at <a href="http://localhost:3000" class="alert-link">http://localhost:3000</a>
+          </div>
+
+          <h5 class="mb-3 mt-4">Docker Management Commands</h5>
+          <div class="card">
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <code>docker-compose ps</code>
+                  <p class="text-muted mb-0 small">Check service status</p>
+                </div>
+                <div class="col-md-6">
+                  <code>docker-compose logs -f</code>
+                  <p class="text-muted mb-0 small">Follow logs in real-time</p>
+                </div>
+                <div class="col-md-6">
+                  <code>docker-compose restart</code>
+                  <p class="text-muted mb-0 small">Restart services</p>
+                </div>
+                <div class="col-md-6">
+                  <code>docker-compose down</code>
+                  <p class="text-muted mb-0 small">Stop services</p>
+                </div>
+                <div class="col-md-6">
+                  <code>docker-compose down -v</code>
+                  <p class="text-muted mb-0 small">Stop and remove volumes</p>
+                </div>
+                <div class="col-md-6">
+                  <code>docker-compose exec quicksearch npm run setup-admin</code>
+                  <p class="text-muted mb-0 small">Create admin user</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Configuration -->
+        <section id="configuration" class="mb-5">
+          <h2 class="section-title">Configuration</h2>
+          <p>Configure QuickSearch by editing the <code>.env</code> file:</p>
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-file-code me-2"></i>.env
+            </div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Authentication</span>
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+DEFAULT_ADMIN_EMAIL=admin@example.com
+DEFAULT_ADMIN_PASSWORD=admin123
+
+<span style="color: #ff5caa;"># Google OAuth (optional)</span>
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+
+<span style="color: #ff5caa;"># Meilisearch</span>
+MEILISEARCH_HOST=http://localhost:7700
+MEILISEARCH_API_KEY=masterkey
+
+<span style="color: #ff5caa;"># Performance Tuning</span>
+MEILISEARCH_BATCH_SIZE=1000
+MEILISEARCH_SYSLOG_DELAY=60000
+MEILISEARCH_API_DELAY=15000
+MEILISEARCH_ENABLE_MULTI_THREADING=true
+MEILISEARCH_MAX_WORKERS=0
+
+<span style="color: #ff5caa;"># Application</span>
+PORT=3000
+NUXT_PUBLIC_APP_URL=http://localhost:3000</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Configuration Reference</h5>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>JWT_SECRET</code></td>
+                  <td><em>required</em></td>
+                  <td>Secret key for JWT tokens</td>
+                </tr>
+                <tr>
+                  <td><code>MEILISEARCH_HOST</code></td>
+                  <td>http://localhost:7700</td>
+                  <td>Meilisearch server URL</td>
+                </tr>
+                <tr>
+                  <td><code>MEILISEARCH_BATCH_SIZE</code></td>
+                  <td>1000</td>
+                  <td>Batch size for indexing</td>
+                </tr>
+                <tr>
+                  <td><code>MEILISEARCH_MAX_WORKERS</code></td>
+                  <td>0 (auto)</td>
+                  <td>Worker threads (0 = auto-detect)</td>
+                </tr>
+                <tr>
+                  <td><code>PORT</code></td>
+                  <td>3000</td>
+                  <td>Application port</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Verify -->
+        <section id="verify" class="mb-5">
+          <h2 class="section-title">Verify Installation</h2>
+          <p>After installation, verify everything is working:</p>
+
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-body">
+                  <h5 class="card-title"><i class="bi bi-globe me-2"></i>Web Interface</h5>
+                  <p class="text-muted">Open your browser:</p>
+                  <a href="http://localhost:3000" target="_blank" class="btn btn-outline-primary btn-sm">http://localhost:3000</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-body">
+                  <h5 class="card-title"><i class="bi bi-activity me-2"></i>Health Check</h5>
+                  <p class="text-muted">Check API status:</p>
+                  <code class="d-block">GET /api/buffer-status</code>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Test API Connection</h5>
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-terminal me-2"></i>Terminal
+            </div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Check buffer status</span>
+curl http://localhost:3000/api/buffer-status
+
+<span style="color: #ff5caa;"># Search for events</span>
+curl "http://localhost:3000/api/events?limit=10"</code></pre>
+            </div>
+          </div>
+
+          <div class="alert alert-warning mt-3">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Note:</strong> For production deployment, always change the default JWT secret and admin password.
+          </div>
+        </section>
+
+        <!-- Meilisearch API Keys -->
+        <section id="meilisearch-keys" class="mb-5">
+          <h2 class="section-title">Meilisearch API Keys</h2>
+          <p>QuickSearch uses Meilisearch API keys to secure access to the search engine. There are two types of keys:</p>
+
+          <div class="row g-4 mb-4">
+            <div class="col-md-6">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h5 class="card-title"><i class="bi bi-key-fill me-2"></i>Master Key</h5>
+                  <p class="text-muted">Used for administrative tasks like creating API keys.</p>
+                  <ul class="mb-0 small">
+                    <li>Create and manage API keys</li>
+                    <li>Configure index settings</li>
+                    <li>Never expose to client applications</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h5 class="card-title"><i class="bi bi-shield-lock me-2"></i>API Key</h5>
+                  <p class="text-muted">Used by the application for search operations.</p>
+                  <ul class="mb-0 small">
+                    <li>Create indexes</li>
+                    <li>Add documents</li>
+                    <li>Search queries</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h5 class="mb-3">Creating an API Key</h5>
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-terminal me-2"></i>Terminal
+            </div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Create an API key with required permissions</span>
+curl -X POST 'http://127.0.0.1:7700/keys' \
+  -H 'Authorization: Bearer YOUR_MASTER_KEY' \
+  -H 'Content-Type: application/json' \
+  --data-binary '{
+    "description": "Key for creating indexes, inserting documents, and searching",
+    "actions": ["indexes.create", "documents.add", "search"],
+    "indexes": ["*"],
+    "expiresAt": null
+  }'
+
+<span style="color: #ff5caa;"># Response example</span>
+{
+  "name": null,
+  "description": "Key for creating indexes, inserting documents, and searching",
+  "key": "e9931d13c11fa252594cd0a9e420dc99690c2a66faaa43ade58ac5a6baea4770",
+  "uid": "c568edf2-c238-495f-9f6d-6105c5e20362",
+  "actions": ["indexes.create", "documents.add", "search"],
+  "indexes": ["*"],
+  "expiresAt": null,
+  "createdAt": "2025-12-31T14:32:50.523851132Z",
+  "updatedAt": "2025-12-31T14:32:50.523851132Z"
+}</code></pre>
+            </div>
+          </div>
+
+          <h5 class="mb-3 mt-4">Available Actions</h5>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>*</code></td>
+                  <td>All permissions</td>
+                </tr>
+                <tr>
+                  <td><code>indexes.create</code></td>
+                  <td>Create indexes</td>
+                </tr>
+                <tr>
+                  <td><code>indexes.get</code></td>
+                  <td>Get index information</td>
+                </tr>
+                <tr>
+                  <td><code>indexes.update</code></td>
+                  <td>Update index settings</td>
+                </tr>
+                <tr>
+                  <td><code>documents.add</code></td>
+                  <td>Add or update documents</td>
+                </tr>
+                <tr>
+                  <td><code>search</code></td>
+                  <td>Search queries</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h5 class="mb-3 mt-4">Managing Keys</h5>
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-terminal me-2"></i>Terminal
+            </div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># List all keys</span>
+curl 'http://127.0.0.1:7700/keys' \
+  -H 'Authorization: Bearer YOUR_MASTER_KEY'
+
+<span style="color: #ff5caa;"># Delete a key (use the UID from the list)</span>
+curl -X DELETE 'http://127.0.0.1:7700/keys/KEY_UID' \
+  -H 'Authorization: Bearer YOUR_MASTER_KEY'</code></pre>
+            </div>
+          </div>
+
+          <div class="alert alert-warning mt-3">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Security:</strong> Never expose the master key in client-side applications or logs. Use API keys with minimal required permissions for each use case.
+          </div>
+        </section>
+
+        <!-- Next Steps -->
+        <div class="card border-primary">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-arrow-right-circle me-2"></i>Next Steps</h5>
+            <ul class="mb-0">
+              <li><a href="deployment.html">Learn how to deploy in production</a></li>
+              <li><a href="usage.html">Explore API usage examples</a></li>
+              <li><a href="sdks.html">Install client SDKs for your language</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6 mb-4 mb-md-0">
+          <h5 class="mb-3">
+            <i class="bi bi-lightning-charge-fill"></i> QuickSearch
+          </h5>
+          <p class="text-muted mb-0">Centralized event logging and search platform for modern applications.</p>
+        </div>
+        <div class="col-md-6">
+          <h6 class="mb-3">Quick Links</h6>
+          <div class="row">
+            <div class="col-6">
+              <ul class="list-unstyled">
+                <li class="mb-2"><a href="index.html">Home</a></li>
+                <li class="mb-2"><a href="about.html">About</a></li>
+                <li class="mb-2"><a href="deployment.html">Deployment</a></li>
+              </ul>
+            </div>
+            <div class="col-6">
+              <ul class="list-unstyled">
+                <li class="mb-2"><a href="usage.html">Usage</a></li>
+                <li class="mb-2"><a href="sdks.html">SDKs</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <hr class="my-4" style="border-color: var(--qs-border);">
+      <div class="text-center text-muted">
+        <small>&copy; 2024 QuickSearch. All rights reserved.</small>
+      </div>
+    </div>
+  </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/theme.js"></script>
+</body>
+</html>

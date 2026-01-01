@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QuickSearch official SDKs for Python, .NET, and TypeScript. Integrate QuickSearch with your applications.">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>SDKs - QuickSearch</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/theme.css" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <i class="bi bi-lightning-charge-fill"></i> Quick<span>Search</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="installation.html">Installation</a></li>
+          <li class="nav-item"><a class="nav-link" href="deployment.html">Deployment</a></li>
+          <li class="nav-item"><a class="nav-link" href="usage.html">Usage</a></li>
+          <li class="nav-item"><a class="nav-link active" href="sdks.html">SDKs</a></li>
+          <li class="nav-item">
+            <div class="nav-link theme-toggle" title="Toggle theme">
+              <div class="theme-toggle-slider">
+                <i class="bi bi-sun-fill"></i>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+          <li class="breadcrumb-item active">SDKs</li>
+        </ol>
+      </nav>
+      <h1>Client SDKs</h1>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container pb-5">
+    <!-- SDK Overview -->
+    <section class="mb-5">
+      <div class="row g-4 mb-5">
+        <div class="col-md-4">
+          <div class="card sdk-card">
+            <div class="card-body text-center">
+              <i class="bi bi-code-slash" style="font-size: 3rem; color: #ff5caa;"></i>
+              <h5 class="card-title mt-3">Python</h5>
+              <p class="card-text text-muted">Full-featured client with async support and Pydantic models.</p>
+              <code>pip install quicksearch-python-sdk</code>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card sdk-card">
+            <div class="card-body text-center">
+              <i class="bi bi-braces" style="font-size: 3rem; color: #6366f1;"></i>
+              <h5 class="card-title mt-3">.NET / C#</h5>
+              <p class="card-text text-muted">Serilog sink for seamless .NET application integration.</p>
+              <code>dotnet add package QuickSearch.Serilog</code>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card sdk-card">
+            <div class="card-body text-center">
+              <i class="bi bi-file-code" style="font-size: 3rem; color: #a78bfa;"></i>
+              <h5 class="card-title mt-3">TypeScript</h5>
+              <p class="card-text text-muted">Pino transport for Node.js with worker thread architecture.</p>
+              <code>npm install quicksearch-pino-transport</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-primary">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-info-circle me-2"></i>Feature Comparison</h5>
+          <div class="table-responsive">
+            <table class="table mb-0">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Python</th>
+                  <th>.NET</th>
+                  <th>TypeScript</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Batching</strong></td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes</td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes (1000/2s)</td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes (100/2s)</td>
+                </tr>
+                <tr>
+                  <td><strong>Retry/Backoff</strong></td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes</td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes</td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes</td>
+                </tr>
+                <tr>
+                  <td><strong>Non-blocking</strong></td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes (async)</td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes</td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes (worker thread)</td>
+                </tr>
+                <tr>
+                  <td><strong>Structured Logging</strong></td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes</td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes</td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes</td>
+                </tr>
+                <tr>
+                  <td><strong>OpenTelemetry</strong></td>
+                  <td><i class="bi bi-dash-circle text-muted"></i> Planned</td>
+                  <td><i class="bi bi-dash-circle text-muted"></i> Planned</td>
+                  <td><i class="bi bi-check-circle text-success"></i> Yes</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Python SDK -->
+    <section class="mb-5">
+      <div class="card">
+        <div class="card-header">
+          <i class="bi bi-code-slash me-2"></i>Python SDK
+        </div>
+        <div class="card-body">
+          <h5 class="card-title">Installation</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>pip install quicksearch-python-sdk</code></pre>
+            </div>
+          </div>
+
+          <h5 class="card-title">Basic Usage</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>app.py</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #9fa8da;">from</span> quicksearch <span style="color: #9fa8da;">import</span> QuickSearchClient, EventData
+
+<span style="color: #9fa8da;"># Initialize client</span>
+client = QuickSearchClient(
+    base_url=<span style="color: #a5d6a7;">"http://localhost:3000"</span>,
+    api_key=<span style="color: #a5d6a7;">"your-api-key"</span>
+)
+
+<span style="color: #9fa8da;"># Ingest event</span>
+event = EventData(
+    type=<span style="color: #a5d6a7;">"user_login"</span>,
+    application=<span style="color: #a5d6a7;">"web_app"</span>,
+    data={<span style="color: #a5d6a7;">"user_id"</span>: <span style="color: #a5d6a7;">"12345"</span>, <span style="color: #a5d6a7;">"ip_address"</span>: <span style="color: #a5d6a7;">"192.168.1.100"</span>}
+)
+response = client.ingest_event(event)
+<span style="color: #9fa8da;">print(response)</span></code></pre>
+            </div>
+          </div>
+
+          <h5 class="card-title">Search Events</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>search.py</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #9fa8da;"># Search events</span>
+result = client.search_events(query=<span style="color: #a5d6a7;">"login"</span>, limit=<span style="color: #ff6b6b;">10</span>)
+<span style="color: #9fa8da;">for</span> event <span style="color: #9fa8da;">in</span> result.events:
+    <span style="color: #9fa8da;">print</span>(<span style="color: #a5d6a7;">f"</span>{event[<span style="color: #a5d6a7;">'timestamp_iso'</span>]}<span style="color: #a5d6a7;">: </span>{event[<span style="color: #a5d6a7;">'message'</span>]}<span style="color: #a5d6a7;">"</span>)</code></pre>
+            </div>
+          </div>
+
+          <h5 class="card-title">Async Client</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>async_app.py</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #9fa8da;">import</span> asyncio
+<span style="color: #9fa8da;">from</span> quicksearch <span style="color: #9fa8da;">import</span> AsyncQuickSearchClient
+
+<span style="color: #9fa8da;">async def</span> <span style="color: #90caf9;">main</span>():
+    <span style="color: #9fa8da;">async with</span> AsyncQuickSearchClient(api_key=<span style="color: #a5d6a7;">"your-api-key"</span>) <span style="color: #9fa8da;">as</span> client:
+        response = <span style="color: #9fa8da;">await</span> client.ingest_event(EventData(type=<span style="color: #a5d6a7;">"test"</span>))
+        result = <span style="color: #9fa8da;">await</span> client.search_events(query=<span style="color: #a5d6a7;">"test"</span>)
+
+asyncio.run(main())</code></pre>
+            </div>
+          </div>
+
+          <h5 class="card-title">Context Manager</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>context.py</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #9fa8da;"># Using context manager for automatic cleanup</span>
+<span style="color: #9fa8da;">with</span> QuickSearchClient(api_key=<span style="color: #a5d6a7;">"your-api-key"</span>) <span style="color: #9fa8da;">as</span> client:
+    response = client.ingest_event(EventData(type=<span style="color: #a5d6a7;">"test_event"</span>))</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- .NET SDK -->
+    <section class="mb-5">
+      <div class="card">
+        <div class="card-header">
+          <i class="bi bi-braces me-2"></i>.NET SDK (Serilog Sink)
+        </div>
+        <div class="card-body">
+          <h5 class="card-title">Installation</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>dotnet add package QuickSearch.Serilog</code></pre>
+            </div>
+          </div>
+
+          <h5 class="card-title">Basic Configuration</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>Program.cs</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #9fa8da;">using</span> Serilog;
+<span style="color: #9fa8da;">using</span> QuickSearch.Serilog;
+
+<span style="color: #9fa8da;">// Basic configuration</span>
+Log.Logger = <span style="color: #9fa8da;">new</span> LoggerConfiguration()
+    .WriteTo.QuickSearch(
+        serverUrl: <span style="color: #a5d6a7;">"http://localhost:3000"</span>,
+        apiKey: <span style="color: #a5d6a7;">"your-api-key"</span>,
+        application: <span style="color: #a5d6a7;">"MyWebApp"</span>)
+    .CreateLogger();
+
+<span style="color: #9fa8da;">// Log events</span>
+Log.Information(<span style="color: #a5d6a7;">"User {UserId} logged in from {IpAddress}"</span>, userId, ipAddress);
+Log.Warning(<span style="color: #a5d6a7;">"High memory usage: {MemoryUsage}%"</span>, memoryUsage);
+Log.Error(ex, <span style="color: #a5d6a7;">"Failed to process order {OrderId}"</span>, orderId);</code></pre>
+            </div>
+          </div>
+
+          <h5 class="card-title">Advanced Configuration</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>Program.cs</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>Log.Logger = <span style="color: #9fa8da;">new</span> LoggerConfiguration()
+    .WriteTo.QuickSearch(
+        serverUrl: <span style="color: #a5d6a7;">"http://localhost:3000"</span>,
+        apiKey: <span style="color: #a5d6a7;">"your-api-key"</span>,
+        application: <span style="color: #a5d6a7;">"MyWebApp"</span>,
+        restrictedToMinimumLevel: LogEventLevel.Information,
+        batchPostingLimit: <span style="color: #ff6b6b;">500</span>,
+        period: TimeSpan.FromSeconds(<span style="color: #ff6b6b;">5</span>),
+        queueSizeLimit: <span style="color: #ff6b6b;">50000</span>)
+    .CreateLogger();</code></pre>
+            </div>
+          </div>
+
+          <h5 class="card-title">ASP.NET Core Integration</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>Program.cs</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #9fa8da;">// ASP.NET Core integration</span>
+builder.Host.UseSerilog((context, configuration) =>
+{
+    configuration
+        .ReadFrom.Configuration(context.Configuration)
+        .WriteTo.QuickSearch(
+            serverUrl: context.Configuration[<span style="color: #a5d6a7;">"QuickSearch:ServerUrl"</span>],
+            apiKey: context.Configuration[<span style="color: #a5d6a7;">"QuickSearch:ApiKey"</span>],
+            application: context.Configuration[<span style="color: #a5d6a7;">"QuickSearch:Application"</span>]);
+});</code></pre>
+            </div>
+          </div>
+
+          <div class="alert alert-info mt-3">
+            <i class="bi bi-info-circle me-2"></i>
+            The Serilog sink provides periodic batched sending (default: 1000 events or 2 seconds), non-blocking async operation, and automatic retry with exponential backoff.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TypeScript SDK -->
+    <section class="mb-5">
+      <div class="card">
+        <div class="card-header">
+          <i class="bi bi-file-code me-2"></i>TypeScript SDK (Pino Transport)
+        </div>
+        <div class="card-body">
+          <h5 class="card-title">Installation</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-terminal me-2"></i>Terminal</div>
+            <div class="card-body">
+              <pre class="mb-0"><code>npm install quicksearch-pino-transport pino</code></pre>
+            </div>
+          </div>
+
+          <h5 class="card-title">Basic Configuration</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>app.ts</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #9fa8da;">import</span> pino <span style="color: #9fa8da;">from</span> <span style="color: #a5d6a7;">'pino'</span>;
+
+<span style="color: #9fa8da;">const</span> logger = pino({
+  transport: {
+    target: <span style="color: #a5d6a7;">'quicksearch-pino-transport'</span>,
+    options: {
+      serverUrl: <span style="color: #a5d6a7;">'http://localhost:3000'</span>,
+      apiKey: <span style="color: #a5d6a7;">'your-api-key'</span>,
+      application: <span style="color: #a5d6a7;">'my-app'</span>
+    }
+  }
+});
+
+<span style="color: #9fa8da;">// Log events</span>
+logger.info({ userId: <span style="color: #a5d6a7;">'123'</span> }, <span style="color: #a5d6a7;">'User logged in'</span>);
+logger.error({ err }, <span style="color: #a5d6a7;">'An error occurred'</span>);
+logger.warn({ cpu: <span style="color: #ff6b6b;">95</span> }, <span style="color: #a5d6a7;">'High CPU usage'</span>);</code></pre>
+            </div>
+          </div>
+
+          <h5 class="card-title">Multi-Transport (Console + QuickSearch)</h5>
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>app.ts</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #9fa8da;">const</span> logger = pino({
+  transport: {
+    targets: [
+      {
+        target: <span style="color: #a5d6a7;">'pino-pretty'</span>,
+        options: { colorize: <span style="color: #ff6b6b;">true</span> },
+        level: <span style="color: #a5d6a7;">'trace'</span>
+      },
+      {
+        target: <span style="color: #a5d6a7;">'quicksearch-pino-transport'</span>,
+        options: {
+          serverUrl: <span style="color: #a5d6a7;">'http://localhost:3000'</span>,
+          apiKey: <span style="color: #a5d6a7;">'your-api-key'</span>,
+          application: <span style="color: #a5d6a7;">'my-app'</span>,
+          batchSize: <span style="color: #ff6b6b;">100</span>,
+          flushInterval: <span style="color: #ff6b6b;">2000</span>
+        },
+        level: <span style="color: #a5d6a7;">'info'</span>
+      }
+    ]
+  }
+});</code></pre>
+            </div>
+          </div>
+
+          <h5 class="card-title">Graceful Shutdown</h5>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>app.ts</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #9fa8da;">// Graceful shutdown</span>
+process.on(<span style="color: #a5d6a7;">'SIGTERM'</span>, <span style="color: #9fa8da;">async</span> () => {
+  logger.flush();
+  <span style="color: #9fa8da;">await new</span> <span style="color: #90caf9;">Promise</span>(resolve => <span style="color: #90caf9;">setTimeout</span>(resolve, <span style="color: #ff6b6b;">1000</span>));
+  process.exit(<span style="color: #ff6b6b;">0</span>);
+});</code></pre>
+            </div>
+          </div>
+
+          <div class="alert alert-info mt-3">
+            <i class="bi bi-info-circle me-2"></i>
+            The Pino transport uses a worker thread architecture for non-blocking async operation, with batched event sending (default: 100 events or 2 seconds) and OpenTelemetry trace context support.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- API Direct Usage -->
+    <section class="mb-5">
+      <div class="card border-warning">
+        <div class="card-header">
+          <i class="bi bi-code-slash me-2"></i>Direct API Usage
+        </div>
+        <div class="card-body">
+          <p>If you prefer not to use an SDK, you can make HTTP requests directly to the QuickSearch API.</p>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-file-code me-2"></i>cURL Example</div>
+            <div class="card-body">
+              <pre class="mb-0"><code><span style="color: #ff5caa;"># Send an event via HTTP</span>
+curl -X POST http://localhost:3000/api/events \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "type": "custom_event",
+    "application": "my_app",
+    "data": {"key": "value"}
+  }'</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Next Steps -->
+    <div class="card border-primary">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-arrow-right-circle me-2"></i>Next Steps</h5>
+        <ul class="mb-0">
+          <li><a href="usage.html">Explore the complete API reference</a></li>
+          <li><a href="installation.html">Install QuickSearch server</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6 mb-4 mb-md-0">
+          <h5 class="mb-3"><i class="bi bi-lightning-charge-fill"></i> QuickSearch</h5>
+          <p class="text-muted mb-0">Centralized event logging and search platform for modern applications.</p>
+        </div>
+        <div class="col-md-6">
+          <h6 class="mb-3">Quick Links</h6>
+          <div class="row">
+            <div class="col-6">
+              <ul class="list-unstyled">
+                <li class="mb-2"><a href="index.html">Home</a></li>
+                <li class="mb-2"><a href="about.html">About</a></li>
+                <li class="mb-2"><a href="installation.html">Installation</a></li>
+              </ul>
+            </div>
+            <div class="col-6">
+              <ul class="list-unstyled">
+                <li class="mb-2"><a href="deployment.html">Deployment</a></li>
+                <li class="mb-2"><a href="usage.html">Usage</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <hr class="my-4" style="border-color: var(--qs-border);">
+      <div class="text-center text-muted">
+        <small>&copy; 2024 QuickSearch. All rights reserved.</small>
+      </div>
+    </div>
+  </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/theme.js"></script>
+</body>
+</html>
