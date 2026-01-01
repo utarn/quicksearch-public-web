@@ -80,41 +80,43 @@
           <div class="card">
             <div class="card-header"><i class="bi bi-file-code me-2"></i>docker-compose.yml</div>
             <div class="card-body">
-              <pre class="mb-0"><code>version: '3.8'
+             <pre class="mb-0"><code>version: '3.8'
 
 services:
-  quicksearch:
-    image: registry2.zarimpun.com/quicksearch/quick-search:latest
-    container_name: quicksearch
-    ports:
-      - "3000:3000"
-    environment:
-      - NUXT_JWT_SECRET=${JWT_SECRET}
-      - NUXT_DEFAULT_ADMIN_EMAIL=${DEFAULT_ADMIN_EMAIL:-admin@example.com}
-      - NUXT_DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD:-changeme}
-      - NUXT_PUBLIC_APP_URL=${APP_URL:-http://localhost:3000}
-    volumes:
-      - quicksearch_data:/app/search_data
-      - quicksearch_db:/app/prisma
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 90s
+quicksearch:
+  image: registry2.zarimpun.com/quicksearch/quick-search:latest
+  container_name: quicksearch
+  ports:
+    - "3000:3000"
+  environment:
+    - NUXT_JWT_SECRET=${JWT_SECRET}
+    - NUXT_DEFAULT_ADMIN_EMAIL=${DEFAULT_ADMIN_EMAIL:-admin@example.com}
+    - NUXT_DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD:-changeme}
+    - NUXT_PUBLIC_APP_URL=${APP_URL:-http://localhost:3000}
+    - NUXT_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+    - NUXT_GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+  volumes:
+    - quicksearch_data:/app/search_data
+    - quicksearch_db:/app/prisma
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+    interval: 30s
+    timeout: 10s
+    retries: 3
+    start_period: 90s
 
 volumes:
-  quicksearch_data:
-  quicksearch_db:</code></pre>
-            </div>
+quicksearch_data:
+quicksearch_db:</code></pre>
+           </div>
           </div>
 
           <h5 class="mb-3 mt-4">Step 2: Create Environment File</h5>
           <div class="card">
             <div class="card-header"><i class="bi bi-file-code me-2"></i>.env</div>
             <div class="card-body">
-              <pre class="mb-0"><code><span style="color: #ff5caa;"># Authentication (required - generate a secure random string)</span>
+             <pre class="mb-0"><code><span style="color: #ff5caa;"># Authentication (required - generate a secure random string)</span>
 JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
 
 <span style="color: #ff5caa;"># Admin account (optional - defaults shown)</span>
@@ -122,8 +124,12 @@ DEFAULT_ADMIN_EMAIL=admin@example.com
 DEFAULT_ADMIN_PASSWORD=changeme
 
 <span style="color: #ff5caa;"># Application URL (optional)</span>
-APP_URL=https://logs.example.com</code></pre>
-            </div>
+APP_URL=https://logs.example.com
+
+<span style="color: #ff5caa;"># Google OAuth (optional - enables Google Sign-In)</span>
+NUXT_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+NUXT_GOOGLE_CLIENT_SECRET=GOCSPX--xxxxxxx</code></pre>
+           </div>
           </div>
 
           <div class="alert alert-warning mt-3">

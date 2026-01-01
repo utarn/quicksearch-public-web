@@ -22,6 +22,26 @@ firebase login
 
 This will open a browser window to authenticate with your Google account.
 
+## Step 2.5: Configure Google OAuth (Optional)
+
+QuickSearch supports Google Sign-In for authentication. To enable this feature:
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com)
+2. Create a new OAuth 2.0 client ID or use existing one:
+   - Application type: Web application
+   - Name: QuickSearch
+   - Authorized redirect URIs: `https://your-domain.com/api/auth/callback/google`
+3. Copy the Client ID and Client Secret
+4. Add these to your QuickSearch `.env` file:
+
+```bash
+# Google OAuth Configuration
+NUXT_GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
+NUXT_GOOGLE_CLIENT_SECRET=your-google-client-secret
+```
+
+**Note:** Replace the sample values above with your own Google OAuth credentials if you've set them up. The sample values are provided for demonstration purposes.
+
 ## Step 3: Configure Project ID
 
 Edit `.firebaserc` to use your Firebase project ID:
